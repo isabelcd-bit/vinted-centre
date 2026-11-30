@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  body { width: 280px; font-family: system-ui, sans-serif; margin: 0; padding: 14px; background: #FAF7F2; color: #26221C; }
+  h1 { font-family: Georgia, serif; font-size: 17px; margin: 0 0 8px; }
+  .row { display: flex; gap: 6px; margin-top: 8px; }
+  button { flex: 1; border: 0; border-radius: 999px; padding: 8px 6px; font-size: 12px; cursor: pointer; background: #26221C; color: #FAF7F2; }
+  button.secondary { background: #F1EBE2; color: #26221C; }
+  #state { font-size: 12px; line-height: 1.5; color: #5c5344; }
+  .ok { color: #5F6F52; } .err { color: #B4552D; }
+</style>
+</head>
+<body>
+  <h1>VCC Sync</h1>
+  <div id="state">Loading…</div>
+  <div class="row">
+    <button id="now">Sync now</button>
+    <button id="toggle" class="secondary">Pause</button>
+    <button id="opts" class="secondary">Options</button>
+  </div>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Vinted Command Centre Sync",
+  "version": "1.0.0",
+  "description": "Syncs YOUR OWN Vinted listings and sales (from your logged-in browser session) to your local Vinted Command Centre app at http://localhost:3000. No credentials are stored or sent anywhere except your own machine. Note: automating Vinted violates its Terms of Service — use slowly and at your own risk.",
+  "permissions": ["storage", "alarms", "tabs"],
+  "host_permissions": [
+    "https://*.vinted.*/*",
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.vinted.*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options.html",
+  "action": { "default_popup": "popup.html", "default_title": "VCC Sync" }
+}

@@ -7,7 +7,7 @@ AI assistant, import/export and backups. Single user, no SaaS, no external servi
 ## Stack
 
 - **Next.js 14 (App Router) + TypeScript** — one codebase: UI + API routes, easy self-hosting (`npm start`).
-- **SQLite via better-sqlite3** — single-file database at `data/app.db`; backups are trivial.
+- **SQLite via Node's built-in `node:sqlite`** (Node 22.5+, no native compilation) — single-file database at `data/app.db`; backups are trivial.
 - **Local image storage + sharp** — photos stored in `data/uploads/`, edited server-side; originals never overwritten.
 - **Tailwind CSS** — mobile-first, warm editorial design.
 - **PWA** — `public/manifest.webmanifest` + `public/sw.js`; installable on iPhone (Safari → Share → Add to Home Screen) and desktop.
@@ -16,7 +16,7 @@ AI assistant, import/export and backups. Single user, no SaaS, no external servi
 ## Run
 
 ```bash
-npm install
+npm install   # requires Node.js 22.5 or newer — no compilers needed
 npm run build
 npm start          # http://localhost:3000
 ```

@@ -132,7 +132,11 @@ export function updateItem(id: string, patch: ItemInput): Item | undefined {
   recomputeNet(merged);
   const cols = Object.keys(merged).filter((k) => EDITABLE.has(k));
   const sql = `UPDATE items SET ${cols.map((c) => `${c}=@${c}`).join(", ")}, updated_at=@updated_at WHERE id=@id`;
-  db.prepare(sql).run(merged);
+  // pass only real columns (node:sqlite rejects unknown named parameters)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const clean: Record<string, any> = { id, updated_at: merged.updated_at };
+  for (const c of cols) clean[c] = (merged as unknown as Record<string, unknown>)[c];
+  db.prepare(sql).run(clean);
   return getItem(id);
 }
 

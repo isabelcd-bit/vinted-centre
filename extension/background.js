@@ -20,6 +20,9 @@ const DEFAULTS = {
 
 const ALARM = "vcc-sync";
 
+// Vinted markets (Chrome rejects TLD wildcards like *.vinted.* — enumerate them)
+const HOSTS = ["https://*.vinted.com/*","https://*.vinted.pt/*","https://*.vinted.fr/*","https://*.vinted.es/*","https://*.vinted.de/*","https://*.vinted.it/*","https://*.vinted.nl/*","https://*.vinted.be/*","https://*.vinted.at/*","https://*.vinted.pl/*","https://*.vinted.cz/*","https://*.vinted.sk/*","https://*.vinted.hu/*","https://*.vinted.ro/*","https://*.vinted.gr/*","https://*.vinted.lt/*","https://*.vinted.lv/*","https://*.vinted.ee/*","https://*.vinted.ie/*","https://*.vinted.dk/*","https://*.vinted.se/*","https://*.vinted.fi/*","https://*.vinted.no/*","https://*.vinted.co.uk/*","https://*.vinted.us/*","https://*.vinted.ca/*","https://*.vinted.com.br/*","https://*.vinted.com.au/*","https://*.vinted.com.mx/*","https://*.vinted.co.nz/*","https://*.vinted.ph/*","https://*.vinted.sg/*","https://*.vinted.my/*","https://*.vinted.th/*","https://*.vinted.vn/*","https://*.vinted.id/*","https://*.vinted.com.tr/*","https://*.vinted.ae/*"];
+
 async function getSettings() {
   const s = await chrome.storage.local.get("settings");
   return { ...DEFAULTS, ...(s.settings || {}) };
@@ -94,7 +97,7 @@ async function waitForTabComplete(tabId, timeoutMs = 25000) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getVintedTab(s) {
-  const tabs = await chrome.tabs.query({ url: ["https://*.vinted.*/*"] });
+  const tabs = await chrome.tabs.query({ url: HOSTS });
   if (tabs && tabs.length) return tabs[0];
   const t = await chrome.tabs.create({ url: `https://${s.market}/wardrobe`, active: false });
   await waitForTabComplete(t.id);

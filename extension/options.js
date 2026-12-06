@@ -7,7 +7,7 @@ async function load() {
   $("syncToken").value = s.syncToken || "";
   $("market").value = s.market || "www.vinted.pt";
   $("intervalMinutes").value = s.intervalMinutes || 5;
-  $("maxPages").value = s.maxPages || 3;
+  $("maxPages").value = s.maxPages || 50;
   $("maxDetails").value = s.maxDetails || 15;
   $("enabled").checked = s.enabled !== false;
   $("collectActive").checked = s.collectActive !== false;
@@ -21,7 +21,7 @@ $("save").addEventListener("click", async () => {
       syncToken: $("syncToken").value.trim(),
       market: $("market").value.trim() || "www.vinted.pt",
       intervalMinutes: Math.max(2, Number($("intervalMinutes").value) || 5),
-      maxPages: Math.min(20, Math.max(1, Number($("maxPages").value) || 3)),
+      maxPages: Math.min(200, Math.max(1, Number($("maxPages").value) || 50)),
       maxDetails: Math.min(100, Math.max(1, Number($("maxDetails").value) || 15)),
       enabled: $("enabled").checked,
       collectActive: $("collectActive").checked,

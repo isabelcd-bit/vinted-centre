@@ -7,8 +7,9 @@ Command Centre app, from an always-on machine.
 
 - Keeps one background tab on your Vinted market (default `www.vinted.pt`) in
   **your already-logged-in Chrome session**.
-- On a configurable interval (default 5 min) it visits your wardrobe pages
-  (active + sold tab) and a rotating subset of your item pages, extracts
+- On a configurable interval (default 5 min) it walks ALL pages of your
+  wardrobe (active + sold tab) until a page adds nothing new — i.e. your full
+  listing/sales history — plus a rotating subset of item detail pages. extracts
   listing cards from the rendered DOM and item details from JSON-LD, and POSTs
   everything to `http://localhost:3000/api/import/vinted-sync` with the
   `x-sync-token` header.
@@ -23,6 +24,11 @@ Command Centre app, from an always-on machine.
 - No hidden/undocumented API endpoints, no token extraction, no anti-bot
   bypass — it only reads pages your own browser can already see.
 - It never writes to Vinted (no publishing, no price edits, no relisting).
+
+## Full history vs. GDPR export
+
+- The extension covers your **listings and sales history** (all wardrobe + sold pages).
+- For the truly complete record (payments, messages, old orders, login history), use Vinted's own **GDPR "Download your data" ZIP** and import it in the app (Settings → Import). The app parses that export too.
 
 ## Warning
 

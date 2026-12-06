@@ -10,7 +10,7 @@ const DEFAULTS = {
   enabled: true,
   intervalMinutes: 5,
   market: "www.vinted.pt",
-  maxPages: 3,          // wardrobe pages per cycle
+  maxPages: 50,         // hard cap of wardrobe pages per cycle (loop stops early when a page adds no new items)
   maxDetails: 15,       // item detail pages per cycle
   collectActive: true,
   collectSold: true,
@@ -135,19 +135,28 @@ async function runSync(s) {
     }
   };
 
-  // 1) active wardrobe pages
+  // 1) active wardrobe pages — walk ALL pages until one adds nothing new (full history), capped at maxPages
   if (s.collectActive) {
-    for (let p = 1; p <= Math.max(1, s.maxPages); p++) {
+    const cap = Math.max(1, s.maxPages || 50);
+    for (let p = 1; p <= cap; p++) {
       const url = p === 1 ? `${base}/wardrobe` : `${base}/wardrobe?page=${p}`;
+      const before = itemsById.size;
       merge(await navigateAndCollect(tab, url, "page"));
       await sleep(1200); // be gentle
+      if (itemsById.size === before) break; // page had no new items -> we've reached the end
     }
   }
 
-  // 2) sold tab (best-effort URL; parsed the same way)
+  // 2) sold tab — same: walk all pages until exhausted
   if (s.collectSold) {
-    merge(await navigateAndCollect(tab, `${base}/wardrobe?tab=sold`, "page-sold"));
-    await sleep(1200);
+    const cap = Math.max(1, s.maxPages || 50);
+    for (let p = 1; p <= cap; p++) {
+      const url = p === 1 ? `${base}/wardrobe?tab=sold` : `${base}/wardrobe?tab=sold&page=${p}`;
+      const before = itemsById.size;
+      merge(await navigateAndCollect(tab, url, "page-sold"));
+      await sleep(1200);
+      if (itemsById.size === before) break;
+    }
   }
 
   // 3) detail pages for a rotating subset of known ids (JSON-LD + DOM)

@@ -14,10 +14,16 @@ const config: Config = {
         olive: "#7C8B6F",
         rust: "#B4552D",
         gold: "#C9A227",
+        // Vinted brand teal + shades
+        vinted: "#007782",
+        "vinted-dark": "#005A64",
+        "vinted-mid": "#3E9AA5",
+        "vinted-light": "#E3F1F2",
+        "vinted-bg": "#F4F9F9",
       },
       fontFamily: {
         serif: ["Georgia", "'Times New Roman'", "serif"],
-        sans: ["ui-sans-serif", "system-ui", "-apple-system", "'Segoe UI'", "Roboto", "sans-serif"],
+        sans: ["Arial", "'Helvetica Neue'", "Helvetica", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
         card: "0 1px 2px rgba(38,34,28,0.06), 0 8px 24px rgba(38,34,28,0.06)",

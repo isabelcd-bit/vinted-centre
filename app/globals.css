@@ -7,17 +7,19 @@
 }
 
 html, body {
-  background: #FAF7F2;
+  background: #F4F9F9;
   color: #26221C;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Arial, "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, sans-serif;
 }
 
 h1, h2, .serif {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .card {
@@ -27,13 +29,13 @@ h1, h2, .serif {
 .btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition active:scale-[0.98] disabled:opacity-50;
 }
-.btn-primary { @apply btn bg-ink text-cream hover:bg-black; }
+.btn-primary { @apply btn bg-vinted text-white hover:bg-vinted-dark; }
 .btn-soft { @apply btn bg-sand text-ink hover:bg-clay; }
 .btn-ghost { @apply btn text-taupe hover:text-ink hover:bg-sand; }
 .btn-danger { @apply btn bg-rust/10 text-rust hover:bg-rust/20; }
 
 .input, .textarea, .select {
-  @apply w-full rounded-xl border border-clay bg-white px-3 py-2 text-sm outline-none focus:border-moss focus:ring-2 focus:ring-moss/20;
+  @apply w-full rounded-xl border border-clay bg-white px-3 py-2 text-sm outline-none focus:border-vinted focus:ring-2 focus:ring-vinted/20;
 }
 .textarea { @apply min-h-[90px] leading-relaxed; }
 
@@ -46,7 +48,7 @@ h1, h2, .serif {
 }
 
 .bottom-nav {
-  @apply fixed bottom-0 inset-x-0 z-40 bg-cream/95 backdrop-blur border-t border-clay;
+  @apply fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-vinted/15;
 }
 
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
@@ -56,7 +58,7 @@ h1, h2, .serif {
 
 .spinner {
   width: 18px; height: 18px; border-radius: 9999px;
-  border: 2px solid rgba(38,34,28,.15); border-top-color: #26221C;
+  border: 2px solid rgba(0,119,130,.18); border-top-color: #007782;
   animation: spin .7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }

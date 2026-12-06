@@ -65,7 +65,7 @@ export default function Settings() {
 
   async function importUrl() {
     if (!url.trim()) return;
-    setBusy(true); setMsg("A obter a listagem do URL…");
+    setBusy(true); setMsg("Fetching the listing from the URL…");
     try {
       const r = await api<{ data: { name: string; price: number | null; vinted_id: string | null } }>("/api/import/vinted-url", {
         method: "POST", json: { url, save: true },
@@ -81,7 +81,7 @@ export default function Settings() {
     try {
       const text = await file.text();
       const r = await api<{ ok: boolean; items: number }>("/api/restore", { method: "POST", json: JSON.parse(text) });
-      setMsg(`Backup restaurado: ${r.items} peças.`);
+      setMsg(`Backup restored: ${r.items} items.`);
       setTimeout(() => router.refresh(), 1500);
     } catch (e) { setMsg((e as Error).message); }
     finally { setBusy(false); }
@@ -94,41 +94,41 @@ export default function Settings() {
       {msg && !busy && <div className="card p-3 text-sm text-moss">{msg}</div>}
 
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">Integração com a Vinted — estado real</h2>
+        <h2 className="font-semibold">Vinted integration — real status</h2>
         <div className="text-sm text-taupe leading-relaxed space-y-2">
-          <p><strong className="text-ink">Não existe API pública para vendedores pessoais.</strong> A única API oficial da Vinted (“Pro Integrations”) é restrita a empresas Pro autorizadas. A API interna usada pelo site/app é não documentada, protegida por sistemas anti-bot (DataDome, fingerprinting TLS) e o uso de scraping/reverse-engineering viola os Termos de Serviço da Vinted — por isso esta app <strong className="text-ink">não a usa</strong>.</p>
-          <p>Fluxos suportados e legítimos:</p>
+          <p><strong className="text-ink">There is no public API for personal sellers.</strong> Vinted's only official API (“Pro Integrations”) is restricted to authorized Pro businesses. The internal API used by the site/app is undocumented, protected by anti-bot systems (DataDome, TLS fingerprinting), and scraping or reverse-engineering it violates Vinted's Terms of Service — that is why this app <strong className="text-ink">does not use it</strong>.</p>
+          <p>Supported, legitimate flows:</p>
           <ul className="list-disc ml-5 space-y-1">
-            <li><strong>Exportação RGPD da Vinted</strong> (Perfil → Definições → Privacidade → “Transferir os meus dados”): descarrega o ZIP e importa-o aqui em baixo — contém listagens, fotos, vendas e pagamentos.</li>
-            <li><strong>URL de listagem</strong>: cola o link de uma listagem pública e importamos título, preço, descrição e foto (metadados públicos da própria página).</li>
+            <li><strong>Vinted GDPR export</strong> (Profile → Settings → Privacy → “Download your data”): download the ZIP and import it below — it contains listings, photos, sales and payments.</li>
+            <li><strong>Listing URL</strong>: paste a public listing link and we import title, price, description and photo (public metadata from the page itself).</li>
             <li><strong>CSV/JSON manual</strong> — para dados de outras fontes.</li>
           </ul>
-          <p>Publicar automaticamente, detetar vendas novas ou alterar preços na Vinted <strong className="text-ink">não é possível de forma legítima e fiável</strong> para uma conta pessoal hoje; a app foi desenhada para que um método oficial (se a Vinted o disponibilizar) possa ser ligado aqui sem reconstruir nada.</p>
+          <p>Auto-publishing, detecting new sales or changing prices on Vinted <strong className="text-ink">is not possible legitimately and reliably</strong> for a personal account today; the app is built so an official method (if Vinted ever offers one) can be plugged in here without rebuilding anything.</p>
         </div>
       </section>
 
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">Sync automático — extensão Chrome na máquina sempre ligada</h2>
+        <h2 className="font-semibold">Automatic sync — Chrome extension on the always-on machine</h2>
         <div className="text-sm text-taupe leading-relaxed space-y-2">
-          <p>A forma mais próxima de “ligação direta” que existe hoje: uma <strong className="text-ink">extensão Chrome</strong> (pasta <code>extension/</code>) corre no Chrome dessa máquina, com a tua sessão Vinted já iniciada, e envia as tuas listagens ativas, vendas, preços e fotos para esta app a cada poucos minutos — detetando mudanças de estado e vendas novas automaticamente.</p>
-          <p><strong className="text-rust">Aviso:</strong> automatizar a Vinted viola os Termos de Serviço e pode levar a limites ou restrições na conta. Usa intervalo folgado (≥5 min) e por tua conta e risco. A app nunca contorna login nem proteções — usa apenas a tua sessão aberta no browser.</p>
+          <p>The closest thing to a “direct connection” available today: uma <strong className="text-ink">Chrome extension</strong> (pasta <code>extension/</code>) runs in that machine's Chrome, with your Vinted session already signed in, and sends your active listings, sales, prices and photos to this app every few minutes — automatically detecting status changes and new sales.</p>
+          <p><strong className="text-rust">Warning:</strong> automating Vinted violates its Terms of Service and can lead to limits or account restrictions. Use a long interval (≥5 min) at your own risk. The app never bypasses login or protections — it only uses your own open browser session.</p>
           <ol className="list-decimal ml-5 space-y-1">
-            <li>Na máquina sempre ligada: <code>chrome://extensions</code> → modo de programador → “Carregar unpacked” → escolher a pasta <code>extension/</code>.</li>
-            <li>Nas opções da extensão: app URL <code>http://localhost:3000</code> (ou o IP da máquina, ex. <code>http://192.168.1.50:3000</code>) e o <code>SYNC_TOKEN</code>.</li>
-            <li>Define <code>SYNC_TOKEN</code> no <code>.env</code> da app (valor aleatório) — a extensão envia-o no header <code>x-sync-token</code>; sem ele, o endpoint de sync fica protegido pela palavra-passe da app.</li>
-            <li>Deixa o Chrome aberto com a Vinted; o sync corre sozinho e podes fazer “Sync now” no popup.</li>
+            <li>On the always-on machine: <code>chrome://extensions</code> → Developer mode → “Load unpacked” → select the folder <code>extension/</code>.</li>
+            <li>In the extension options: app URL <code>http://localhost:3000</code> (or the machine's IP, e.g. <code>http://192.168.1.50:3000</code>) e o <code>SYNC_TOKEN</code>.</li>
+            <li>Define <code>SYNC_TOKEN</code> in the app's <code>.env</code> (random value) — the extension sends it in the <code>x-sync-token</code>; sem ele, the sync endpoint stays protected by the app password.</li>
+            <li>Leave Chrome open on Vinted; the sync runs by itself and you can hit “Sync now” in the popup.</li>
           </ol>
           <div className="flex flex-wrap gap-2 text-xs">
-            <span className="chip bg-sand">SYNC_TOKEN: {syncStatus?.syncTokenConfigured ? "configurado ✓" : "não configurado"}</span>
-            <span className="chip bg-sand">último sync: {syncStatus?.lastSync ? new Date(syncStatus.lastSync).toLocaleString("pt-PT") : "nunca"}</span>
-            {syncStatus?.lastSync && <span className="chip bg-moss/15 text-moss">último ciclo: {syncStatus.items ?? 0} listagens · +{syncStatus.created ?? 0} novas · {syncStatus.updated ?? 0} atualizadas · {syncStatus.priceChanges ?? 0} mudanças de preço · {syncStatus.newSales ?? 0} vendas novas · +{syncStatus.photosAdded ?? 0} fotos</span>}
+            <span className="chip bg-sand">SYNC_TOKEN: {syncStatus?.syncTokenConfigured ? "configurado ✓" : "not set"}</span>
+            <span className="chip bg-sand">Last sync: {syncStatus?.lastSync ? new Date(syncStatus.lastSync).toLocaleString("en-GB") : "nunca"}</span>
+            {syncStatus?.lastSync && <span className="chip bg-moss/15 text-moss">last cycle: {syncStatus.items ?? 0} listings · +{syncStatus.created ?? 0} new · {syncStatus.updated ?? 0} updated · {syncStatus.priceChanges ?? 0} price changes · {syncStatus.newSales ?? 0} new sales · +{syncStatus.photosAdded ?? 0} photos</span>}
           </div>
         </div>
       </section>
 
       <section className="card p-4 space-y-3">
         <h2 className="font-semibold">Importar da Vinted</h2>
-        <Field label="URL de uma listagem Vinted (importa metadados públicos)">
+        <Field label="Vinted listing URL (imports public metadata)">
           <div className="flex gap-2">
             <input className="input flex-1" placeholder="https://www.vinted.pt/items/…" value={url} onChange={(e) => setUrl(e.target.value)} />
             <button className="btn-primary" onClick={importUrl} disabled={busy || !url.trim()}>Importar</button>
@@ -145,7 +145,7 @@ export default function Settings() {
       <section className="card p-4 space-y-3">
         <h2 className="font-semibold">Exportar e backup</h2>
         <div className="flex flex-wrap gap-2">
-          <a className="btn-soft" href="/api/export/csv">⬇ CSV do inventário</a>
+          <a className="btn-soft" href="/api/export/csv">⬇ Inventory CSV</a>
           <a className="btn-soft" href="/api/export/backup">⬇ Backup completo (JSON)</a>
           <a className="btn-soft" href="/api/export/photos">⬇ Backup das fotos (ZIP)</a>
           <button className="btn-danger" onClick={() => restoreRef.current?.click()} disabled={busy}>⬆ Restaurar backup…</button>
@@ -155,10 +155,10 @@ export default function Settings() {
 
       <section className="card p-4 space-y-3">
         <h2 className="font-semibold">Categorias e estados</h2>
-        <Field label="Categorias (separadas por vírgula)">
+        <Field label="Categories (comma-separated)">
           <textarea className="textarea" value={cats} onChange={(e) => setCats(e.target.value)} />
         </Field>
-        <Field label="Estados (separados por vírgula, em snake_case)">
+        <Field label="Statuses (comma-separated, snake_case)">
           <textarea className="textarea" value={stats} onChange={(e) => setStats(e.target.value)} />
         </Field>
         <button className="btn-primary" onClick={saveLists} disabled={busy}>Guardar listas</button>
@@ -167,12 +167,12 @@ export default function Settings() {
       <section className="card p-4 space-y-2 text-sm">
         <h2 className="font-semibold">App</h2>
         <div className="flex justify-between"><span className="text-taupe">Moeda</span><span>{s?.currency || "EUR"}</span></div>
-        <div className="flex justify-between"><span className="text-taupe">IA configurada (chave no servidor)</span><span>{s?.aiConfigured ? "sim ✓" : "não — a app usa modo local etiquetado"}</span></div>
-        <div className="flex justify-between"><span className="text-taupe">Proteção por palavra-passe</span><span>{s?.authEnabled ? "ativa" : "inativa"}</span></div>
+        <div className="flex justify-between"><span className="text-taupe">IA configurada (chave no servidor)</span><span>{s?.aiConfigured ? "sim ✓" : "no — the app uses labelled local mode"}</span></div>
+        <div className="flex justify-between"><span className="text-taupe">Password protection</span><span>{s?.authEnabled ? "ativa" : "inativa"}</span></div>
         {s?.authEnabled && (
-          <button className="btn-soft mt-2" onClick={async () => { await api("/api/logout", { method: "POST" }); router.push("/login"); }}>Terminar sessão</button>
+          <button className="btn-soft mt-2" onClick={async () => { await api("/api/logout", { method: "POST" }); router.push("/login"); }}>Sign out</button>
         )}
-        <p className="text-xs text-taupe pt-2">Chaves de API (AI_API_KEY) ficam apenas no ficheiro .env no servidor — nunca são enviadas para o browser.</p>
+        <p className="text-xs text-taupe pt-2">API keys (AI_API_KEY) stay only in the .env file on the server — never sent to the browser.</p>
       </section>
     </div>
   );

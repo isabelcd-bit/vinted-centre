@@ -33,9 +33,9 @@ export default function Sales() {
       <div className="grid grid-cols-3 gap-3">
         <div className="card p-4"><div className="text-[11px] uppercase tracking-wider text-taupe font-semibold">Receita bruta</div><div className="serif text-2xl mt-1">{fmtMoney(rev)}</div></div>
         <div className="card p-4"><div className="text-[11px] uppercase tracking-wider text-taupe font-semibold">Custos totais</div><div className="serif text-2xl mt-1">{fmtMoney(costs)}</div></div>
-        <div className="card p-4"><div className="text-[11px] uppercase tracking-wider text-taupe font-semibold">Lucro líquido</div><div className={`serif text-2xl mt-1 ${profit >= 0 ? "text-moss" : "text-rust"}`}>{fmtMoney(profit)}</div><div className="text-xs text-taupe">{items.length} vendas</div></div>
+        <div className="card p-4"><div className="text-[11px] uppercase tracking-wider text-taupe font-semibold">Net profit</div><div className={`serif text-2xl mt-1 ${profit >= 0 ? "text-moss" : "text-rust"}`}>{fmtMoney(profit)}</div><div className="text-xs text-taupe">{items.length} sales</div></div>
       </div>
-      {loading ? <Spinner /> : items.length === 0 ? <Empty text="Ainda sem vendas registadas. Marca uma peça como Sold no inventário." /> : (
+      {loading ? <Spinner /> : items.length === 0 ? <Empty text="No sales recorded yet. Mark an item as Sold in Inventory." /> : (
         <div className="space-y-2">
           {items.map((i) => (
             <Link key={i.id} href={`/items/${i.id}`} className="card p-3 flex gap-3 items-center hover:shadow-lift transition">
@@ -49,7 +49,7 @@ export default function Sales() {
                 <div className="font-medium truncate">{i.name}</div>
                 <div className="text-xs text-taupe flex gap-2 flex-wrap">
                   <span>vendido {fmtDate(i.date_sold)}</span>
-                  {i.date_listed && <span>{daysBetween(i.date_listed, i.date_sold || undefined)} dias</span>}
+                  {i.date_listed && <span>{daysBetween(i.date_listed, i.date_sold || undefined)} days</span>}
                   {i.order_ref && <span>enc. {i.order_ref}</span>}
                 </div>
               </div>

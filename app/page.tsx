@@ -22,39 +22,39 @@ export default function Dashboard() {
   }, []);
 
   if (err) return <div className="card p-6 text-rust text-sm">{err}</div>;
-  if (!d) return <div className="p-6"><Spinner label="A carregar o painel…" /></div>;
+  if (!d) return <div className="p-6"><Spinner label="Loading dashboard…" /></div>;
 
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="serif text-3xl">Olá.</h1>
-          <p className="text-taupe text-sm mt-1">Aqui está o estado da tua venda no Vinted hoje.</p>
+          <h1 className="serif text-3xl">Hi.</h1>
+          <p className="text-taupe text-sm mt-1">Here is the state of your Vinted sales today.</p>
         </div>
-        <Link href="/create" className="btn-primary hidden sm:inline-flex">＋ Nova peça</Link>
+        <Link href="/create" className="btn-primary hidden sm:inline-flex">＋ New item</Link>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Receita total" value={fmtMoney(d.revenue)} sub={`${d.sold} vendas concluídas`} href="/sales" />
-        <StatCard label="Lucro líquido" value={fmtMoney(d.profit)} sub={d.avg_days_to_sell != null ? `venda média em ${d.avg_days_to_sell} dias` : undefined} href="/sales" />
+        <StatCard label="Receita total" value={fmtMoney(d.revenue)} sub={`${d.sold} completed sales`} href="/sales" />
+        <StatCard label="Net profit" value={fmtMoney(d.profit)} sub={d.avg_days_to_sell != null ? `avg sale in ${d.avg_days_to_sell} days` : undefined} href="/sales" />
         <StatCard label="Listagens ativas" value={String(d.active_listings)} sub={`${d.pending_sales} reservadas`} href="/inventory?status=listed" />
-        <StatCard label="Valor do stock" value={fmtMoney(d.inventory_value)} sub={`${d.items} peças no total`} href="/inventory" />
+        <StatCard label="Valor do stock" value={fmtMoney(d.inventory_value)} sub={`${d.items} items in total`} href="/inventory" />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <StatCard label="Por fotografar" value={String(d.to_photograph)} href="/inventory?status=to_photograph" />
+        <StatCard label="To photograph" value={String(d.to_photograph)} href="/inventory?status=to_photograph" />
         <StatCard label="Rascunhos" value={String(d.drafts)} href="/inventory?status=draft" />
         <StatCard label="A enviar" value={String(d.awaiting_shipment)} href="/inventory?status=awaiting_shipment" />
-        <StatCard label="Preço médio de venda" value={fmtMoney(d.avg_sale)} />
+        <StatCard label="Avg sale price" value={fmtMoney(d.avg_sale)} />
       </div>
 
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="serif text-xl">Requer a tua atenção</h2>
-          <Link href="/inventory" className="text-sm text-taupe hover:text-ink">Ver tudo →</Link>
+          <h2 className="serif text-xl">Needs your attention</h2>
+          <Link href="/inventory" className="text-sm text-taupe hover:text-ink">View all →</Link>
         </div>
         {!d.attention.length ? (
-          <Empty text="Nada pendente — está tudo em dia. ✦" />
+          <Empty text="Nothing pending — all up to date. ✦" />
         ) : (
           <div className="space-y-2">
             {d.attention.map((a) => (
@@ -62,7 +62,7 @@ export default function Dashboard() {
                 <StatusChip status={a.status} />
                 <span className="flex-1 truncate font-medium">{a.name || "Sem nome"}</span>
                 <span className="text-xs text-taupe">
-                  {a.status === "listed" && a.date_listed ? `${daysBetween(a.date_listed)} dias online` : fmtMoney(a.current_price)}
+                  {a.status === "listed" && a.date_listed ? `${daysBetween(a.date_listed)} days online` : fmtMoney(a.current_price)}
                 </span>
               </Link>
             ))}
@@ -72,11 +72,11 @@ export default function Dashboard() {
 
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h2 className="serif text-xl">A fotografar a seguir</h2>
-          <Link href="/create" className="text-sm text-moss hover:underline">Abrir estúdio →</Link>
+          <h2 className="serif text-xl">To photograph next</h2>
+          <Link href="/create" className="text-sm text-moss hover:underline">Open studio →</Link>
         </div>
         {!d.toPhotograph.length ? (
-          <Empty text="Não há peças por fotografar." />
+          <Empty text="No items to photograph." />
         ) : (
           <div className="grid sm:grid-cols-2 gap-2">
             {d.toPhotograph.slice(0, 6).map((t) => (

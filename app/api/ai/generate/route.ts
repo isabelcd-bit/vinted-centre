@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const language: string = body.language || "pt-PT";
+    const language: string = body.language || "en";
     const tone: string = body.tone || "friendly";
     const length = body.length === "short" || body.length === "long" ? body.length : "medium";
     let item = body.itemId ? getItem(body.itemId) : undefined;

@@ -64,7 +64,7 @@ function InventoryInner() {
 
   async function bulk(action: string, extra: Record<string, unknown> = {}) {
     if (!selected.size) return;
-    if (action === "delete" && !confirm(`Apagar ${selected.size} peça(s)? Esta ação é permanente.`)) return;
+    if (action === "delete" && !confirm(`Delete ${selected.size} item(s)? This action is permanent.`)) return;
     setBusy(true);
     try {
       await api("/api/items/bulk", { method: "POST", json: { ids: [...selected], action, ...extra } });
@@ -96,17 +96,17 @@ function InventoryInner() {
       </div>
 
       <div className="card p-3 flex flex-wrap gap-2 items-center">
-        <input className="input !w-auto flex-1 min-w-[180px]" placeholder="Pesquisar nome, marca, categoria, ID…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input !w-auto flex-1 min-w-[180px]" placeholder="Search name, brand, category, ID…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="select !w-auto" value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="">Todas as categorias</option>
           {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
         <select className="select !w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="updated">Recentes</option>
-          <option value="newest">Criadas (novas)</option>
+          <option value="newest">Newest</option>
           <option value="oldest">Criadas (antigas)</option>
-          <option value="price_asc">Preço ↑</option>
-          <option value="price_desc">Preço ↓</option>
+          <option value="price_asc">Price ↑</option>
+          <option value="price_desc">Price ↓</option>
           <option value="days_listed_desc">Mais tempo online</option>
           <option value="name">Nome A–Z</option>
         </select>
@@ -125,16 +125,16 @@ function InventoryInner() {
         <div className="card p-3 flex flex-wrap items-center gap-2 bg-ink text-cream">
           <span className="text-sm font-medium">{selected.size} selecionada(s)</span>
           <select className="select !w-auto !bg-white/10 !text-cream !border-white/20 text-sm" defaultValue="" onChange={(e) => { if (e.target.value) bulk("set_status", { value: e.target.value }); e.target.value = ""; }}>
-            <option value="">Mudar estado…</option>
+            <option value="">Change status…</option>
             {statuses.map((s) => <option key={s} value={s} className="text-ink">{statusLabel(s)}</option>)}
           </select>
-          <button className="btn bg-white/10 text-cream !py-1.5" disabled={busy} onClick={() => bulk("set_price_percent", { percent: -10 })}>−10% preço</button>
-          <button className="btn bg-white/10 text-cream !py-1.5" disabled={busy} onClick={() => bulk("set_price_percent", { percent: -20 })}>−20% preço</button>
+          <button className="btn bg-white/10 text-cream !py-1.5" disabled={busy} onClick={() => bulk("set_price_percent", { percent: -10 })}>−10% price</button>
+          <button className="btn bg-white/10 text-cream !py-1.5" disabled={busy} onClick={() => bulk("set_price_percent", { percent: -20 })}>−20% price</button>
           <button className="btn bg-rust/80 text-cream !py-1.5 ml-auto" disabled={busy} onClick={() => bulk("delete")}>Apagar</button>
         </div>
       )}
 
-      {loading ? <div className="p-6"><Spinner /></div> : items.length === 0 ? <Empty text="Nenhuma peça encontrada. Cria a primeira em Create →" /> : view === "list" ? (
+      {loading ? <div className="p-6"><Spinner /></div> : items.length === 0 ? <Empty text="No items found. Create the first one in Create →" /> : view === "list" ? (
         <div className="space-y-2">
           {items.map((it) => (
             <div key={it.id} className="flex items-center gap-2">

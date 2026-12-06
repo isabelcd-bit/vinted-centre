@@ -1,11 +1,7 @@
+import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-// Use Node's built-in SQLite (node:sqlite, Node >= 22.5). No native modules to
-// compile, so `npm install` works on any modern Node version (incl. Apple
-// Silicon and new Node releases) without build tools.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const { DatabaseSync } = require("node:sqlite") as typeof import("node:sqlite");
 
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
 const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, "app.db");
@@ -17,63 +13,16 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 export const uploadDir = UPLOAD_DIR;
 export const dbPath = DB_PATH;
 
-// Minimal better-sqlite3-compatible wrapper around DatabaseSync so the rest of
-// the codebase keeps using prepare().run/get/all, exec() and pragma().
-type Row = Record<string, unknown>;
-
-class Stmt {
-  private bare = false;
-  constructor(private st: import("node:sqlite").StatementSync) {}
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private args(args: unknown[]): [any[], any] {
-    if (args.length === 1 && typeof args[0] === "object" && args[0] !== null && !Array.isArray(args[0])) {
-      if (!this.bare) {
-        this.st.setAllowBareNamedParameters(true);
-        this.bare = true;
-      }
-      return [[], args[0]];
-    }
-    return [args, undefined];
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  run(...args: unknown[]): any {
-    const [anon, named] = this.args(args);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return named ? this.st.run(...(anon as any[]), named) : this.st.run(...(anon as any[]));
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  get(...args: unknown[]): any {
-    const [anon, named] = this.args(args);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return named ? this.st.get(...(anon as any[]), named) : this.st.get(...(anon as any[]));
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  all(...args: unknown[]): any[] {
-    const [anon, named] = this.args(args);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return named ? this.st.all(...(anon as any[]), named) : this.st.all(...(anon as any[]));
-  }
-}
-
-export type Db = {
-  exec(sql: string): void;
-  pragma(s: string): void;
-  prepare(sql: string): Stmt;
-};
+type Db = Database.Database;
 
 const globalRef = globalThis as unknown as { __vccDb?: Db };
 
 function createDb(): Db {
-  const d = new DatabaseSync(DB_PATH);
-  const wrap: Db = {
-    exec: (sql) => d.exec(sql),
-    pragma: (s) => d.exec(`PRAGMA ${s}`),
-    prepare: (sql) => new Stmt(d.prepare(sql)),
-  };
-  wrap.pragma("journal_mode = WAL");
-  wrap.pragma("foreign_keys = ON");
-  migrate(wrap);
-  return wrap;
+  const db = new Database(DB_PATH);
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  migrate(db);
+  return db;
 }
 
 export function getDb(): Db {
@@ -137,7 +86,6 @@ function migrate(db: Db) {
       is_cover INTEGER NOT NULL DEFAULT 0,
       width INTEGER,
       height INTEGER,
-      remote_url TEXT,
       created_at TEXT NOT NULL,
       FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
     );
@@ -191,7 +139,7 @@ function migrate(db: Db) {
       "New with tags", "New without tags", "Very good", "Good", "Satisfactory",
     ]));
     ins.run("style_profile", JSON.stringify({ notes: "", examples: [] }));
-    ins.run("prefs", JSON.stringify({ language: "pt-PT", currency: process.env.APP_CURRENCY || "EUR" }));
+    ins.run("prefs", JSON.stringify({ language: "en", currency: process.env.APP_CURRENCY || "EUR" }));
   }
 }
 

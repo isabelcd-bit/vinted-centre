@@ -36,7 +36,7 @@ export default function ItemPage() {
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const [edits, setEdits] = useState({ brightness: 0, contrast: 0 });
-  const [genLang, setGenLang] = useState("pt-PT");
+  const [genLang, setGenLang] = useState("en");
   const [gen, setGen] = useState("");
 
   async function load() {
@@ -48,7 +48,7 @@ export default function ItemPage() {
   useEffect(() => { load().catch((e) => setMsg(e.message)); }, [id]);
 
   const patch = async (body: Record<string, unknown>, silent = false) => {
-    setBusy(silent ? "" : "A guardar…");
+    setBusy(silent ? "" : "Saving…");
     try {
       const r = await api<{ item: Item }>(`/api/items/${id}`, { method: "PATCH", json: body });
       setItem(r.item);
@@ -70,7 +70,7 @@ export default function ItemPage() {
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
-    setBusy("A enviar fotos…");
+    setBusy("Uploading photos…");
     try {
       const r = await uploadFiles(`/api/items/${id}/photos`, Array.from(files)) as { photos: Photo[] };
       setPhotos(r.photos);
@@ -79,7 +79,7 @@ export default function ItemPage() {
   }
 
   async function photoOp(pid: string, body: Record<string, unknown>) {
-    setBusy("A editar foto…");
+    setBusy("Editing photo…");
     try {
       await api(`/api/photos/${pid}`, { method: "PATCH", json: body });
       const r = await api<{ photos: Photo[] }>(`/api/items/${id}`);
@@ -91,26 +91,26 @@ export default function ItemPage() {
 
   async function analyze() {
     if (!photos.length) return;
-    setBusy("A analisar fotos com IA…");
+    setBusy("Analysing photos with AI…");
     try {
       const r = await api<{ detected: Item["ai_detected"]; note?: string; provider: string }>("/api/ai/analyze", {
         method: "POST", json: { photoIds: photos.map((p) => p.id) },
       });
       setItem((it) => it && { ...it, ai_detected: r.detected });
-      setMsg(r.provider === "ai" ? "Análise IA concluída — confirma os campos." : "⚠ Sem chave AI: análise heurística local. " + (r.note || ""));
+      setMsg(r.provider === "ai" ? "AI analysis complete — confirm the fields." : "⚠ No AI key: local heuristic analysis. " + (r.note || ""));
     } catch (e) { setMsg((e as Error).message); }
     finally { setBusy(""); setTimeout(() => setMsg(""), 4000); }
   }
 
   async function generate() {
-    setBusy("A gerar listagem…");
+    setBusy("Generating listing…");
     try {
       const r = await api<{ content: Record<string, unknown>; item: Item; aiConfigured: boolean }>("/api/ai/generate", {
         method: "POST", json: { itemId: id, language: genLang, tone: "friendly", length: "medium" },
       });
       setItem(r.item);
       setGen(JSON.stringify(r.content, null, 1));
-      setMsg("Listagem gerada — revê e guarda.");
+      setMsg("Listing generated — review and save.");
     } catch (e) { setMsg((e as Error).message); }
     finally { setBusy(""); setTimeout(() => setMsg(""), 3000); }
   }
@@ -125,7 +125,7 @@ export default function ItemPage() {
     finally { setBusy(""); }
   }
 
-  if (!item) return <div className="p-6"><Spinner label={msg || "A carregar…"} /></div>;
+  if (!item) return <div className="p-6"><Spinner label={msg || "Loading…"} /></div>;
 
   const days = item.date_listed ? daysBetween(item.date_listed, item.date_sold || undefined) : null;
   const bundle = item.listing_json || {};
@@ -159,7 +159,7 @@ export default function ItemPage() {
               <div className="absolute bottom-1 inset-x-1 flex justify-center gap-1">
                 <button title="Capa" className="chip bg-cream/90 !px-1.5 !py-0 text-[10px]" onClick={() => photoOp(p.id, { setCover: true })}>capa</button>
                 <button title="Rodar 90°" className="chip bg-cream/90 !px-1.5 !py-0 text-[10px]" onClick={() => photoOp(p.id, { ops: { rotate: 90 } })}>⟳</button>
-                <button title="Apagar" className="chip bg-rust/90 text-cream !px-1.5 !py-0 text-[10px]" onClick={async () => { if (confirm("Apagar foto?")) { await api(`/api/photos/${p.id}`, { method: "DELETE" }); load(); } }}>✕</button>
+                <button title="Apagar" className="chip bg-rust/90 text-cream !px-1.5 !py-0 text-[10px]" onClick={async () => { if (confirm("Delete photo?")) { await api(`/api/photos/${p.id}`, { method: "DELETE" }); load(); } }}>✕</button>
               </div>
               {p.is_cover && <span className="absolute top-1 left-1 chip bg-moss text-cream !text-[10px]">capa</span>}
               <span className="absolute top-1 right-1 chip bg-ink/70 text-cream !text-[10px]">{i + 1}</span>
@@ -168,15 +168,15 @@ export default function ItemPage() {
         </div>
         {photos.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 border-t border-clay pt-3">
-            <span className="text-xs text-taupe">Estúdio:</span>
-            <button className="btn-soft !py-1 text-xs" onClick={() => photoOp(photos.find((p) => p.is_cover)?.id || photos[0].id, { ops: { brightness: edits.brightness, contrast: edits.contrast, sharpen: true } })}>Aplicar brilho/contraste/nitidez</button>
-            <label className="text-xs text-taupe">brilho <input type="range" min={-50} max={50} value={edits.brightness} onChange={(e) => setEdits({ ...edits, brightness: Number(e.target.value) / 100 })} className="align-middle" /></label>
-            <label className="text-xs text-taupe">contraste <input type="range" min={-50} max={50} value={edits.contrast} onChange={(e) => setEdits({ ...edits, contrast: Number(e.target.value) / 100 })} className="align-middle" /></label>
-            <span className="text-xs text-taupe">capas:</span>
+            <span className="text-xs text-taupe">Studio:</span>
+            <button className="btn-soft !py-1 text-xs" onClick={() => photoOp(photos.find((p) => p.is_cover)?.id || photos[0].id, { ops: { brightness: edits.brightness, contrast: edits.contrast, sharpen: true } })}>Apply brightness/contrast/sharpen</button>
+            <label className="text-xs text-taupe">brightness <input type="range" min={-50} max={50} value={edits.brightness} onChange={(e) => setEdits({ ...edits, brightness: Number(e.target.value) / 100 })} className="align-middle" /></label>
+            <label className="text-xs text-taupe">contrast <input type="range" min={-50} max={50} value={edits.contrast} onChange={(e) => setEdits({ ...edits, contrast: Number(e.target.value) / 100 })} className="align-middle" /></label>
+            <span className="text-xs text-taupe">covers:</span>
             {(["white", "sand", "lifestyle", "original"] as const).map((c) => (
               <button key={c} className="btn-soft !py-1 text-xs" onClick={() => photoOp(photos.find((p) => p.is_cover)?.id || photos[0].id, { cover: c })}>{c}</button>
             ))}
-            <span className="text-[11px] text-taupe">As edições criam uma versão nova; o original nunca é alterado.</span>
+            <span className="text-[11px] text-taupe">Edits create a new version; the original is never modified.</span>
           </div>
         )}
       </section>
@@ -185,12 +185,12 @@ export default function ItemPage() {
       <section className="card p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-semibold">IA</h2>
-          <button className="btn-soft" onClick={analyze} disabled={!!busy || !photos.length}>Analisar fotos</button>
+          <button className="btn-soft" onClick={analyze} disabled={!!busy || !photos.length}>Analyse photos</button>
           <select className="select !w-auto" value={genLang} onChange={(e) => setGenLang(e.target.value)}>
             <option value="pt-PT">PT</option><option value="en">EN</option>
           </select>
-          <button className="btn-soft" onClick={generate} disabled={!!busy}>Gerar listagem</button>
-          <button className="btn-soft" onClick={() => translate(genLang === "pt-PT" ? "en" : "pt-PT")} disabled={!!busy}>Traduzir</button>
+          <button className="btn-soft" onClick={generate} disabled={!!busy}>Generate listing</button>
+          <button className="btn-soft" onClick={() => translate(genLang === "pt-PT" ? "en" : "pt-PT")} disabled={!!busy}>Translate</button>
         </div>
         {item.ai_detected && Object.keys(item.ai_detected).length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -207,7 +207,7 @@ export default function ItemPage() {
             <div className="whitespace-pre-wrap text-taupe">{activeListing.description}</div>
             <div className="text-xs text-taupe">{activeListing.keywords} · {activeListing.hashtags}</div>
             <div className="flex gap-2 mt-2">
-              <button className="btn-soft !py-1 text-xs" onClick={() => navigator.clipboard.writeText(`${activeListing.title}\n\n${activeListing.description}\n\n${activeListing.keywords}\n${activeListing.hashtags}`)}>Copiar listagem</button>
+              <button className="btn-soft !py-1 text-xs" onClick={() => navigator.clipboard.writeText(`${activeListing.title}\n\n${activeListing.description}\n\n${activeListing.keywords}\n${activeListing.hashtags}`)}>Copy listing</button>
             </div>
           </div>
         )}
@@ -228,46 +228,46 @@ export default function ItemPage() {
           <Field label="Estado"><select className="select" value={item.condition} onChange={set("condition")}><option value="">—</option>{conditions.map((c) => <option key={c}>{c}</option>)}</select></Field>
           <Field label="Defeitos"><input className="input" value={item.flaws} onChange={set("flaws")} /></Field>
           <Field label="ID Vinted"><input className="input" value={item.vinted_id || ""} onChange={set("vinted_id")} /></Field>
-          <Field label="URL da listagem"><input className="input" value={item.listing_url || ""} onChange={set("listing_url")} /></Field>
+          <Field label="Listing URL"><input className="input" value={item.listing_url || ""} onChange={set("listing_url")} /></Field>
           <Field label="Plataforma"><input className="input" value={item.platform} onChange={set("platform")} /></Field>
         </div>
-        <Field label="Descrição"><textarea className="textarea" value={item.description} onChange={set("description")} /></Field>
+        <Field label="Description"><textarea className="textarea" value={item.description} onChange={set("description")} /></Field>
         <Field label="Notas"><textarea className="textarea" value={item.notes} onChange={set("notes")} /></Field>
       </section>
 
       {/* Pricing & financials */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">Preços e finanças</h2>
+        <h2 className="font-semibold">Prices & finances</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Field label="Preço de compra"><input className="input" inputMode="decimal" value={item.purchase_price ?? ""} onChange={set("purchase_price")} /></Field>
-          <Field label="Preço de listagem"><input className="input" inputMode="decimal" value={item.listing_price ?? ""} onChange={set("listing_price")} /></Field>
-          <Field label="Preço atual"><input className="input" inputMode="decimal" value={item.current_price ?? ""} onChange={set("current_price")} /></Field>
-          <Field label="Preço mínimo"><input className="input" inputMode="decimal" value={item.min_price ?? ""} onChange={set("min_price")} /></Field>
-          <Field label="Data de listagem"><input type="date" className="input" value={item.date_listed || ""} onChange={set("date_listed")} /></Field>
-          <Field label="Data de venda"><input type="date" className="input" value={item.date_sold || ""} onChange={set("date_sold")} /></Field>
-          <Field label="Preço de venda"><input className="input" inputMode="decimal" value={item.sale_price ?? ""} onChange={set("sale_price")} /></Field>
-          <Field label="Referência da encomenda"><input className="input" value={item.order_ref || ""} onChange={set("order_ref")} /></Field>
+          <Field label="Purchase price"><input className="input" inputMode="decimal" value={item.purchase_price ?? ""} onChange={set("purchase_price")} /></Field>
+          <Field label="Listing price"><input className="input" inputMode="decimal" value={item.listing_price ?? ""} onChange={set("listing_price")} /></Field>
+          <Field label="Current price"><input className="input" inputMode="decimal" value={item.current_price ?? ""} onChange={set("current_price")} /></Field>
+          <Field label="Min price"><input className="input" inputMode="decimal" value={item.min_price ?? ""} onChange={set("min_price")} /></Field>
+          <Field label="Date listed"><input type="date" className="input" value={item.date_listed || ""} onChange={set("date_listed")} /></Field>
+          <Field label="Date sold"><input type="date" className="input" value={item.date_sold || ""} onChange={set("date_sold")} /></Field>
+          <Field label="Sale price"><input className="input" inputMode="decimal" value={item.sale_price ?? ""} onChange={set("sale_price")} /></Field>
+          <Field label="Order reference"><input className="input" value={item.order_ref || ""} onChange={set("order_ref")} /></Field>
           <Field label="Taxas"><input className="input" inputMode="decimal" value={item.fees ?? ""} onChange={set("fees")} /></Field>
           <Field label="Embalagem"><input className="input" inputMode="decimal" value={item.packaging_cost ?? ""} onChange={set("packaging_cost")} /></Field>
           <Field label="Outros custos"><input className="input" inputMode="decimal" value={item.other_costs ?? ""} onChange={set("other_costs")} /></Field>
-          <Field label="Estado do envio"><input className="input" value={item.shipping_status} onChange={set("shipping_status")} /></Field>
+          <Field label="Shipping status"><input className="input" value={item.shipping_status} onChange={set("shipping_status")} /></Field>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
-          {item.date_listed && <span className="chip bg-sand">{days != null ? `${days} dias até vender` : "listada " + fmtDate(item.date_listed)}</span>}
-          {item.sale_price != null && <span className="chip bg-sand">venda {fmtMoney(item.sale_price)}</span>}
-          {item.net_profit != null && <span className={`chip ${item.net_profit >= 0 ? "bg-moss/15 text-moss" : "bg-rust/15 text-rust"}`}>lucro líquido {fmtMoney(item.net_profit)}</span>}
+          {item.date_listed && <span className="chip bg-sand">{days != null ? `${days} days to sell` : "listada " + fmtDate(item.date_listed)}</span>}
+          {item.sale_price != null && <span className="chip bg-sand">sold {fmtMoney(item.sale_price)}</span>}
+          {item.net_profit != null && <span className={`chip ${item.net_profit >= 0 ? "bg-moss/15 text-moss" : "bg-rust/15 text-rust"}`}>net profit {fmtMoney(item.net_profit)}</span>}
         </div>
         {ph.length > 0 && (
           <div className="border-t border-clay pt-2">
-            <div className="label">Histórico de preços</div>
+            <div className="label">Price history</div>
             <div className="flex flex-wrap gap-1.5">
               {ph.map((h) => <span key={h.id} className="chip bg-sand">{fmtMoney(h.price)} · {fmtDate(h.date)} ({h.source})</span>)}
             </div>
           </div>
         )}
         <div className="flex gap-2">
-          <button className="btn-primary" onClick={saveAll} disabled={!!busy}>Guardar alterações</button>
-          <button className="btn-danger ml-auto" onClick={async () => { if (confirm("Apagar esta peça e as fotos?")) { await api(`/api/items/${id}`, { method: "DELETE" }); router.push("/inventory"); } }}>Apagar peça</button>
+          <button className="btn-primary" onClick={saveAll} disabled={!!busy}>Save changes</button>
+          <button className="btn-danger ml-auto" onClick={async () => { if (confirm("Delete this item and its photos?")) { await api(`/api/items/${id}`, { method: "DELETE" }); router.push("/inventory"); } }}>Delete item</button>
         </div>
       </section>
     </div>

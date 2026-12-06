@@ -44,7 +44,7 @@ export function ItemCard({ item }: { item: {
         <div className="text-xs text-taupe mt-0.5 flex gap-2 flex-wrap">
           {price != null && <span>{fmtMoney(price)}</span>}
           {item.date_sold && <span>vendido {fmtDate(item.date_sold)}</span>}
-          {item.net_profit != null && <span className={item.net_profit >= 0 ? "text-moss" : "text-rust"}>lucro {fmtMoney(item.net_profit)}</span>}
+          {item.net_profit != null && <span className={item.net_profit >= 0 ? "text-moss" : "text-rust"}>profit {fmtMoney(item.net_profit)}</span>}
           {days != null && item.status === "listed" && <span>{days} dias online</span>}
         </div>
       </div>

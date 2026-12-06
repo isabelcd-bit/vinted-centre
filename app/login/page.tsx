@@ -29,7 +29,7 @@ function LoginInner() {
         <p className="text-sm text-taupe text-center">Introduz a palavra-passe.</p>
         <input type="password" className="input" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Palavra-passe" />
         {err && <p className="text-sm text-rust">{err}</p>}
-        <button className="btn-primary w-full" disabled={busy || !pw}>{busy ? "A entrar…" : "Entrar"}</button>
+        <button className="btn-primary w-full" disabled={busy || !pw}>{busy ? "Signing in…" : "Entrar"}</button>
       </form>
     </div>
   );

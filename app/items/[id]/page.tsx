@@ -149,7 +149,7 @@ export default function ItemPage() {
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Fotos ({photos.length})</h2>
           <button className="btn-soft" onClick={() => fileRef.current?.click()}>＋ Adicionar</button>
-          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
+          <input ref={fileRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => onFiles(e.target.files)} />
         </div>
         <div className="flex flex-wrap gap-2">
           {photos.map((p, i) => (
